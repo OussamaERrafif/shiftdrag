@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.3.0
+
+- Rebuilt ShiftDrag with Tauri and Rust, including the workspace, tray, wheel, floating shelf, and conversion engine.
+- Replaced the Python PDF helper with native PDFium integration. The portable build includes PDFium when bundled.
+- Added an illustrated Help page for conversion, Explorer gestures, crop, and the floating shelf.
+- Added a SHA-256 checksum alongside the Windows portable download.
+- Added Windows smoke checks for native drag, keyboard navigation, visual crop, and tray behavior.
 
 - New radial-ring and drag-arrow identity, with an editable vector and transparent PNG exports.
 - Matching sidebar, tray, window, and executable icons; native ICO includes nine resolutions.

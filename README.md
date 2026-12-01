@@ -4,24 +4,46 @@
 
 # ShiftDrag for Windows
 
-**Drag. Drop. Done.**
+**Convert files while you drag them on Windows.**
 
-Convert, edit, and organize files with a transparent wheel, right where you work.
+Drag a file from Explorer, tap **Shift**, and drop it onto a format. ShiftDrag runs locally and keeps your originals.
 
 [![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-0078D4?logo=windows)](#getting-started)
-[![C# / WPF](https://img.shields.io/badge/C%23-WPF-7952F5)](docs/DEVELOPMENT.md)
+[![Tauri / Rust](https://img.shields.io/badge/Tauri-Rust-7952F5)](docs/DEVELOPMENT.md)
 [![Local processing](https://img.shields.io/badge/Processing-local-58794B)](docs/PRIVACY.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-F97336)](LICENSE)
 
-[Getting started](#getting-started) · [User guide](docs/USER_GUIDE.md) · [Supported formats](docs/FORMATS.md) · [Report a bug](https://github.com/OussamaERrafif/shiftdrag/issues/new/choose)
+[**Download for Windows**](https://github.com/OussamaERrafif/shiftdrag/releases) · [How to use it](#convert-your-first-file) · [Supported formats](docs/FORMATS.md) · [Report a bug](https://github.com/OussamaERrafif/shiftdrag/issues/new/choose)
 
-<img src="docs/assets/workspace.jpg" width="1100" alt="ShiftDrag workspace with file drop area, quick tools, and tray status">
+<img src="docs/assets/product-hunt/01-convert.png" width="1050" alt="ShiftDrag’s Convert wheel with JPG selected. Drag a file from Explorer, tap Shift, and drop it on a format.">
 
 </div>
 
-ShiftDrag is a native C# / WPF utility for Windows 10 and 11. Drag files, tap a modifier key, and drop onto an action. Processing happens on your PC, with no account, telemetry, or uploads. Minimize or close the window and it stays available in the system tray.
+ShiftDrag is free and open source. Use **Alt** to edit an image or **Ctrl** to put files on the floating shelf. The app runs from the system tray and processes files on your PC without an account or uploads.
 
-**Status: v0.2 preview.** This repository contains the source, documentation, screenshots, and research. Optional local engines unlock media, PDF, and Office features. See the [capability matrix](docs/FORMATS.md) for requirements and limitations.
+## Getting started
+
+1. Download `ShiftDrag-Windows.zip` from [GitHub Releases](https://github.com/OussamaERrafif/shiftdrag/releases).
+2. Extract the whole ZIP on **Windows 10 or 11 (64-bit)** with WebView2. Keep the `engines` folder next to `ShiftDrag.exe`.
+3. Open **ShiftDrag.exe** and select **Help** in the sidebar for the illustrated guide.
+
+The v0.3.0 preview executable is unsigned. GitHub Releases provides a SHA-256 checksum for the ZIP. FFmpeg and LibreOffice can be added for more formats. [Supported formats and requirements](docs/FORMATS.md)
+
+Working from a clone? See [Build and run from source](#build-and-run-from-source).
+
+## Convert your first file
+
+1. Open **Workspace** and click **Choose files**, or drop a PNG onto **Drop files here**.
+2. Select **JPG** on the Convert wheel. You can also use the arrow keys and press **Enter**.
+3. Open **Activity** and click **Show in Explorer** on the completed conversion. For a source named `sunset.png`, look for `sunset-converted.jpg` alongside it.
+
+<p align="center">
+  <img src="frontend/assets/help/workspace.png" width="820" alt="Workspace with the Choose files button, drop area, Quick tools, and Activity in the sidebar">
+  <br>
+  <sub>Choose files in the workspace to open the Convert wheel.</sub>
+</p>
+
+To save future outputs in one folder, open **Settings → Choose output folder…** and click **Save preferences**. Conversions and edits keep originals and add a number if the output name is taken. **Move to…** moves original files. While a cancellable job is running, **Activity → Cancel current job** stops the job and keeps files it already finished.
 
 ## One gesture, three wheels
 
@@ -35,15 +57,29 @@ ShiftDrag is a native C# / WPF utility for Windows 10 and 11. Drag files, tap a 
 | **Alt** | Tools | Resize, crop, watermark, trim, mute, organize PDF pages |
 | **Ctrl** | Actions | Copy files or paths, float on the shelf, reveal, copy or move |
 | **Page Up / Page Down** | More options | Browse pages of up to eight segments during a drag |
-| **Escape** or center drop | Cancel | Dismiss without applying an operation |
+| **Esc** or center drop | Cancel | Dismiss without applying an operation |
 
-The wheel stays open after releasing the modifier. You can also choose files in the workspace and click an action, or use arrow keys and Enter.
+To practice, open **Workspace → Test the drag** and drag the sample. Its wheel opens automatically. When you open a wheel from Workspace, you can also scroll or click the arrows to browse more pages.
 
-<p align="center">
-  <img src="docs/assets/glass-wheel.jpg" width="1000" alt="Transparent glass-style tools wheel showing image actions and a purple selection highlight">
-  <br>
-  <sub>Actual Windows app screenshot: translucent wheel, paged tools, and a highlighted selection.</sub>
-</p>
+## Crop an image
+
+1. Choose or drop an image in Workspace, press **Alt** on the wheel, and select **Crop**.
+2. Drag a rectangle over the area to keep. For exact coordinates, edit **Left**, **Top**, **Width**, and **Height** in pixels.
+3. Click **Save cropped copy** to create a PNG. If you selected multiple images, ShiftDrag uses the same pixel rectangle for the batch.
+
+<img src="frontend/assets/help/crop-editor.png" width="760" alt="Crop dialog showing a rectangle over the image preview, four pixel fields, and the Save cropped copy button">
+
+## Keep files on the floating shelf
+
+1. Drag files in Explorer, tap **Ctrl**, and drop onto **Float**. You can also open **Shelf → Open floating shelf** and drop files directly into the window.
+2. Drag a filename from the shelf into Explorer or another app that accepts files.
+3. Click **Remove** to clear the row and leave the original where it is. The shelf lasts for the current session.
+
+<img src="frontend/assets/help/floating-shelf.png" width="340" alt="Floating shelf with a draggable sunset.png row and its Remove button">
+
+## Use the system tray
+
+Closing or minimizing the main window leaves ShiftDrag running. Click its icon in the Windows notification area to reopen it. If the icon is hidden, look under the taskbar chevron. Right-click the icon to open the shelf, **Pause / resume shortcuts**, or **Quit ShiftDrag**.
 
 ## What you can do
 
@@ -51,15 +87,11 @@ The wheel stays open after releasing the modifier. You can also choose files in 
 - **Audio and video:** convert, trim, compress, normalize, mute, extract audio or frames, change speed, join, and split with local FFmpeg.
 - **PDFs:** render every page, extract selectable text, merge, split, reorder, duplicate, rotate, and remove document metadata with an optional bundled PDF engine.
 - **Everyday files:** convert text and subtitles, create or safely extract ZIP archives, and keep file references on a floating shelf.
-- **Desktop workflow:** context-sensitive actions, tray-only operation when hidden, configurable output folder, image quality, glass tint, and video encoding speed.
+- **Office:** convert supported documents, spreadsheets, and presentations with LibreOffice.
 
-Conversions keep your originals and avoid overwriting existing outputs. **Move to…** explicitly moves the original files. The [user guide](docs/USER_GUIDE.md) explains output handling, cancellation, and multi-file behavior.
+## Build and run from source
 
-## Getting started
-
-### Build and run from source
-
-Requirements: **Windows 10/11**, **.NET Framework 4.8**, and Windows PowerShell. The core app uses the Windows Framework compiler; no .NET SDK or NuGet restore is needed.
+Build on **Windows 10/11** with stable Rust for MSVC, Microsoft C++ Build Tools with a Windows SDK, and WebView2.
 
 ```powershell
 git clone https://github.com/OussamaERrafif/shiftdrag.git
@@ -70,29 +102,15 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 
 Alternatively, double-click **Start ShiftDrag.cmd** to build if needed and open the app. A source build supports basic image, text, subtitle, ZIP, and image-to-PDF operations immediately.
 
-### Enable additional formats
+## Enable additional formats
 
 | Engine | Enables | Setup |
 |---|---|---|
-| FFmpeg + ffprobe | Audio/video; WebP and AVIF | Install separately; use PATH, `C:\ffmpeg\bin`, or executable overrides in Settings |
-| Python 3.12 + PDF packages | PDF rendering, extraction, page tools | Follow the [PDF bundling instructions](docs/DEVELOPMENT.md#optional-pdf-engine) |
+| FFmpeg + ffprobe | Audio, video, WebP, and AVIF | Install separately. Use PATH, `C:\ffmpeg\bin`, or the FFmpeg executable override in Settings. |
+| PDFium | PDF rendering, extraction, page tools | Run [`bundle-pdf-engine.ps1`](docs/DEVELOPMENT.md#optional-pdf-engine) |
 | LibreOffice | Office document conversions | Install separately and configure `soffice.exe` in Settings if needed |
 
-Keep `Main.xaml`, `pdf_engine.py`, and any `engines` directory beside `ShiftDrag.exe`. The source repository does not include these third-party engine binaries. Codec support depends on the installed FFmpeg build; Office conversions have not been validated on the development machine.
-
-## Performance and verification
-
-Compatible video mute/metadata operations copy streams without re-encoding. Video conversion defaults to configurable x264 `veryfast`; image export avoids redundant managed pixel buffers.
-
-| Local benchmark, three-run median | Previous | v0.2 |
-|---|---:|---:|
-| Video conversion | 1,780 ms | 876 ms |
-| Video mute | 1,396 ms | 145 ms |
-| Image rotation | 1,361 ms | 953 ms |
-
-These measurements describe specific test inputs, with encoding tradeoffs. JPEG did not consistently improve. Read the [benchmark report and raw results](benchmarks/PERFORMANCE.md).
-
-The development build passed **46 functional checks** with PDF and FFmpeg available. Automated checks cover output content, cancellation, collision safety, ZIP traversal rejection, shortcut repeats, paging, and stream preservation. Native UI checks covered conversion, crop, and a real OLE file drag. Physical Explorer shortcut timing and mixed-DPI behavior still need broader manual testing. See [verification details](docs/TESTING.md).
+Keep the optional `engines` directory beside `ShiftDrag.exe`. Codec support depends on the installed FFmpeg build.
 
 ## Documentation
 
@@ -103,11 +121,12 @@ The development build passed **46 functional checks** with PDF and FFmpeg availa
 | [Development](docs/DEVELOPMENT.md) | Build, PDF bundling, packaging, and repository layout |
 | [Architecture](docs/ARCHITECTURE.md) | Native UI, drag lifecycle, conversion pipeline, local engines |
 | [Testing](docs/TESTING.md) | Automated checks, manual QA, and known verification limits |
+| [Performance](benchmarks/PERFORMANCE.md) | Historical benchmarks and how to benchmark the Rust build |
 | [Troubleshooting](docs/TROUBLESHOOTING.md) | Missing engines, tray behavior, drag issues, and diagnostics |
 | [Privacy](docs/PRIVACY.md) | Local processing, settings, logs, and temporary files |
 | [Screenshots](docs/SCREENSHOTS.md) | Actual app captures and reference provenance |
 | [Logo and brand assets](docs/BRAND.md) | Vector source, Windows icons, colors, and regeneration |
-| [Changelog](CHANGELOG.md) | Changes in v0.2 |
+| [Changelog](CHANGELOG.md) | Release history |
 | [Research](research/RESEARCH.md) | Website crawl, reference screenshots, demo observations |
 
 ## Contributing

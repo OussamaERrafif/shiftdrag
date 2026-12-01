@@ -11,7 +11,7 @@ Avoid sharing private documents or unreviewed logs. Security-sensitive issues fo
 ## Make a change
 
 1. Fork the repository and create a focused branch.
-2. Build with `build.ps1`. Preserve compatibility with the installed Framework compiler and .NET Framework 4.8.
+2. Build with `build.ps1` using stable Rust for Windows MSVC.
 3. Run the relevant functional checks. A core-only run skips optional-engine groups; state which engines were available.
 4. For drag or rendering changes, complete the relevant [manual checks](docs/TESTING.md#manual-checks-for-changes-to-input-or-rendering) and include app screenshots where useful.
 5. Update affected guides and open a pull request describing the problem, resulting behavior, and verification.

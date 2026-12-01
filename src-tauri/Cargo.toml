@@ -1,0 +1,45 @@
+[package]
+name = "shiftdrag"
+version = "0.3.0"
+edition = "2021"
+description = "Local drag-and-drop file conversion for Windows"
+license = "MIT"
+
+[lib]
+name = "shiftdrag"
+
+[[example]]
+name = "native_input"
+required-features = ["desktop"]
+
+[build-dependencies]
+tauri-build = { version = "2", optional = true }
+
+[features]
+default = ["desktop"]
+desktop = ["dep:tauri-build", "dep:tauri", "dep:tauri-plugin-dialog", "dep:tauri-plugin-notification", "dep:tauri-plugin-single-instance", "dep:windows", "dep:windows-core"]
+custom-protocol = ["tauri/custom-protocol"]
+
+[dependencies]
+ab_glyph = "0.2"
+anyhow = "1"
+base64 = "0.22"
+image = { version = "0.25", default-features = false, features = ["bmp", "gif", "ico", "jpeg", "png", "tiff", "webp"] }
+imageproc = { version = "0.25", default-features = false }
+html-escape = "0.2"
+lopdf = { version = "0.39", default-features = false }
+pdfium-render = { version = "0.9", default-features = false, features = ["pdfium_7881", "image_025", "thread_safe"] }
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tempfile = "3"
+url = "2"
+zip = { version = "4", default-features = false, features = ["deflate"] }
+
+[target.'cfg(windows)'.dependencies]
+tauri = { version = "2", features = ["tray-icon"], optional = true }
+tauri-plugin-dialog = { version = "2", optional = true }
+tauri-plugin-notification = { version = "2", optional = true }
+tauri-plugin-single-instance = { version = "2", optional = true }
+windows-core = { version = "0.62", optional = true }
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_Graphics_Imaging", "Win32_Security", "Win32_System_Com", "Win32_System_Com_StructuredStorage", "Win32_System_DataExchange", "Win32_System_JobObjects", "Win32_System_LibraryLoader", "Win32_System_Memory", "Win32_System_Ole", "Win32_System_SystemServices", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Shell", "Win32_UI_Shell_Common", "Win32_UI_WindowsAndMessaging"], optional = true }

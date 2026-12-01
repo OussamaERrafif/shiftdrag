@@ -1,13 +1,25 @@
+param([switch]$DebugBuild)
+
 $ErrorActionPreference = 'Stop'
-$root = $PSScriptRoot
-$framework = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
-$compiler = Join-Path $framework 'csc.exe'
-New-Item -ItemType Directory -Force (Join-Path $root 'build') | Out-Null
-$references = @('System.dll','System.Core.dll','System.Drawing.dll','System.Windows.Forms.dll','System.Runtime.Serialization.dll','System.IO.Compression.dll','System.IO.Compression.FileSystem.dll','System.Xml.dll','System.Xaml.dll','WPF\WindowsBase.dll','WPF\PresentationCore.dll','WPF\PresentationFramework.dll') | ForEach-Object { '/reference:' + (Join-Path $framework $_) }
-$sources = Get-ChildItem (Join-Path $root 'src') -Filter '*.cs' | ForEach-Object FullName
-$brandResources = @(('/resource:' + (Join-Path $root 'assets\brand\ShiftDrag.ico') + ',ShiftDrag.Brand.ico'), ('/resource:' + (Join-Path $root 'assets\brand\icon-256.png') + ',ShiftDrag.Brand.png'))
-& $compiler /nologo /target:winexe /platform:anycpu /optimize+ /utf8output /out:"$root\build\ShiftDrag.exe" /win32manifest:"$root\src\app.manifest" /win32icon:"$root\assets\brand\ShiftDrag.ico" @brandResources @references @sources
-if ($LASTEXITCODE -ne 0) { throw 'Compilation failed.' }
-Copy-Item -LiteralPath (Join-Path $root 'src\Main.xaml') -Destination (Join-Path $root 'build\Main.xaml')
-Copy-Item -LiteralPath (Join-Path $root 'src\pdf_engine.py') -Destination (Join-Path $root 'build\pdf_engine.py')
-Write-Output "Built $root\build\ShiftDrag.exe"
+$mode = if ($DebugBuild) { 'debug' } else { 'release' }
+$toolchain = Join-Path $PSScriptRoot 'build\toolchain'
+if (-not (Get-Command cargo.exe -ErrorAction SilentlyContinue) -and (Test-Path "$toolchain\cargo\bin\cargo.exe")) {
+    $env:RUSTUP_HOME = Join-Path $toolchain 'rustup'
+    $env:CARGO_HOME = Join-Path $toolchain 'cargo'
+    $env:PATH = "$env:CARGO_HOME\bin;$env:PATH"
+}
+if (-not (Get-Command cargo.exe -ErrorAction SilentlyContinue)) {
+    throw 'Install stable Rust for Windows MSVC, then open a new terminal and run build.ps1 again.'
+}
+$manifest = Join-Path $PSScriptRoot 'src-tauri\Cargo.toml'
+$arguments = @('build', '--locked', '--manifest-path', $manifest, '--features', 'custom-protocol')
+if (-not $DebugBuild) { $arguments += '--release' }
+# Set an absolute target directory so the executable path is stable for the launcher.
+$target = Join-Path $PSScriptRoot 'src-tauri\target'
+$arguments += @('--target-dir', $target)
+& cargo.exe @arguments
+if ($LASTEXITCODE -ne 0) { throw 'The Rust build failed.' }
+$out = Join-Path $PSScriptRoot 'build'
+New-Item -ItemType Directory -Force -Path $out | Out-Null
+Copy-Item -LiteralPath (Join-Path $target "$mode\shiftdrag.exe") -Destination (Join-Path $out 'ShiftDrag.exe') -Force
+Write-Output "Built $out\ShiftDrag.exe"

@@ -1,6 +1,6 @@
 # Privacy and local data
 
-ShiftDrag processes files on the local computer. The app has no account system, telemetry, analytics, upload endpoint, or cloud conversion service. Optional FFmpeg, PDF, and LibreOffice processing runs through local executables.
+ShiftDrag processes files on the local computer. The app has no account system, telemetry, analytics, upload endpoint, or cloud conversion service. PDFium loads locally. FFmpeg and LibreOffice run as local processes.
 
 ## Storage
 
@@ -11,7 +11,7 @@ ShiftDrag processes files on the local computer. The app has no account system, 
 | Error diagnostics | Local ShiftDrag settings directory; may contain exception text and file paths |
 | Wheel diagnostics | Local `wheel-diagnostics.log`; interaction counters, no file names or contents |
 | Activity and floating shelf | In memory for the current session; shelf entries reference original files |
-| PDF request | Temporary local JSON file, removed after the helper finishes |
+| WebView2 profile | Local browser data for the ShiftDrag interface |
 | Conversion stage | Temporary output before publication; removed on handled failure/cancellation |
 | Self-test fixtures | Repository-adjacent `test-results/`; synthetic files, excluded from Git |
 

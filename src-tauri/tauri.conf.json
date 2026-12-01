@@ -1,0 +1,24 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "ShiftDrag",
+  "version": "0.3.0",
+  "identifier": "com.shiftdrag.desktop",
+  "build": { "frontendDist": "../frontend" },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      { "label": "main", "title": "ShiftDrag", "width": 1050, "height": 740, "minWidth": 720, "minHeight": 520, "center": true, "visible": false },
+      { "label": "wheel", "url": "wheel.html", "title": "ShiftDrag wheel", "width": 400, "height": 480, "decorations": false, "resizable": false, "maximizable": false, "minimizable": false, "skipTaskbar": true, "alwaysOnTop": true, "shadow": false, "transparent": true, "visible": false, "focus": false },
+      { "label": "shelf", "url": "shelf.html", "title": "ShiftDrag · Floating shelf", "width": 360, "height": 430, "minWidth": 300, "minHeight": 220, "alwaysOnTop": true, "visible": false, "focus": false },
+      { "label": "lab", "url": "lab.html", "title": "ShiftDrag · Drag test", "width": 450, "height": 360, "minWidth": 410, "minHeight": 310, "visible": false, "focus": false }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src ipc: http://ipc.localhost; object-src 'none'; base-uri 'none'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "icon": ["../assets/brand/ShiftDrag.ico"]
+  }
+}

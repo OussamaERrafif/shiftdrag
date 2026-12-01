@@ -1,23 +1,46 @@
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $root = $PSScriptRoot
-$buildRoot = Join-Path $root 'build'
-if (-not (Test-Path -LiteralPath (Join-Path $buildRoot 'ShiftDrag.exe'))) { throw 'Run build.ps1 first.' }
-Copy-Item -LiteralPath (Join-Path $root 'docs\PORTABLE_README.md') -Destination (Join-Path $buildRoot 'README.md')
-Copy-Item -LiteralPath (Join-Path $root 'LICENSE') -Destination $buildRoot
-Copy-Item -LiteralPath (Join-Path $root 'THIRD_PARTY_NOTICES.md') -Destination $buildRoot
-Copy-Item -LiteralPath (Join-Path $root 'benchmarks\PERFORMANCE.md') -Destination $buildRoot
-@('@echo off','start "" "%~dp0ShiftDrag.exe"') | Set-Content -LiteralPath (Join-Path $buildRoot 'Start ShiftDrag.cmd') -Encoding ascii
-$distRoot = Join-Path $root 'dist'
-New-Item -ItemType Directory -Force $distRoot | Out-Null
-$archivePath = Join-Path $distRoot 'ShiftDrag-Windows.zip'
-if (Test-Path -LiteralPath $archivePath) { Remove-Item -LiteralPath $archivePath }
-$archive = [IO.Compression.ZipFile]::Open($archivePath,[IO.Compression.ZipArchiveMode]::Create)
+$build = Join-Path $root 'build'
+$exe = Join-Path $build 'ShiftDrag.exe'
+if (-not (Test-Path -LiteralPath $exe)) { throw 'Run build.ps1 first.' }
+$dist = Join-Path $root 'dist'
+New-Item -ItemType Directory -Force -Path $dist | Out-Null
+$final = Join-Path $dist 'ShiftDrag-Windows.zip'
+$stage = Join-Path $dist ([Guid]::NewGuid().ToString('N') + '.zip')
+$archive = [IO.Compression.ZipFile]::Open($stage, [IO.Compression.ZipArchiveMode]::Create)
+function Add-PortableFile([string]$Source, [string]$Entry) {
+    [IO.Compression.ZipFileExtensions]::CreateEntryFromFile(
+        $archive, $Source, "ShiftDrag/$Entry", [IO.Compression.CompressionLevel]::Optimal
+    ) | Out-Null
+}
 try {
-    $prefix = $buildRoot + '\'
-    Get-ChildItem -LiteralPath $buildRoot -Recurse -File | Where-Object { $_.FullName -notmatch '\\__pycache__\\|\.pyc$' -and $_.Name -ne 'BenchmarkRunner.exe' } | ForEach-Object {
-        $entry = 'ShiftDrag/' + $_.FullName.Substring($prefix.Length).Replace('\','/')
-        [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive,$_.FullName,$entry,[IO.Compression.CompressionLevel]::Optimal) | Out-Null
+    Add-PortableFile $exe 'ShiftDrag.exe'
+    Add-PortableFile (Join-Path $root 'LICENSE') 'LICENSE'
+    Add-PortableFile (Join-Path $root 'THIRD_PARTY_NOTICES.md') 'THIRD_PARTY_NOTICES.md'
+    Add-PortableFile (Join-Path $root 'docs\PORTABLE_README.md') 'README.md'
+    $launcher = $archive.CreateEntry('ShiftDrag/Start ShiftDrag.cmd')
+    $writer = [IO.StreamWriter]::new($launcher.Open(), [Text.Encoding]::ASCII)
+    try {
+        $writer.WriteLine('@echo off')
+        $writer.WriteLine('start "" "%~dp0ShiftDrag.exe"')
+    } finally { $writer.Dispose() }
+
+    $engines = Join-Path $build 'engines'
+    foreach ($name in @('pdfium.dll', 'PDFium-LICENSE.txt')) {
+        $file = Join-Path $engines $name
+        if (Test-Path -LiteralPath $file) { Add-PortableFile $file "engines/$name" }
+    }
+    $notices = Join-Path $engines 'PDFium-licenses'
+    if (Test-Path -LiteralPath $notices) {
+        Get-ChildItem -LiteralPath $notices -File -Recurse | ForEach-Object {
+            $relative = $_.FullName.Substring($notices.Length + 1).Replace('\', '/')
+            Add-PortableFile $_.FullName "engines/PDFium-licenses/$relative"
+        }
     }
 } finally { $archive.Dispose() }
-Get-Item -LiteralPath $archivePath | Select-Object FullName,Length
+Move-Item -LiteralPath $stage -Destination $final -Force
+$checksum = "$final.sha256"
+$hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $final).Hash.ToLowerInvariant()
+[IO.File]::WriteAllText($checksum, "$hash  $([IO.Path]::GetFileName($final))`n", [Text.Encoding]::ASCII)
+Get-Item -LiteralPath $final, $checksum | Select-Object FullName, Length

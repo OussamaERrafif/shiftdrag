@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ShiftDrag</title>
+  <link rel="stylesheet" href="theme.css">
+  <script type="module" src="workspace.mjs"></script>
+</head>
+<body class="workspace">
+  <aside class="sidebar">
+    <div class="brand"><img src="assets/mark.png" alt="" width="36" height="36"><strong>ShiftDrag</strong></div>
+    <nav aria-label="Workspace">
+      <button type="button" data-page="workspace" aria-current="page"><span aria-hidden="true">◉</span>Workspace</button>
+      <button type="button" data-page="shelf"><span aria-hidden="true">▤</span>Shelf</button>
+      <button type="button" data-page="activity"><span aria-hidden="true">◷</span>Activity</button>
+      <button type="button" data-page="settings"><span aria-hidden="true">⚙</span>Settings</button>
+      <button type="button" data-page="help"><span aria-hidden="true">ⓘ</span>Help</button>
+    </nav>
+    <button type="button" id="shortcut-toggle" class="shortcut-toggle" aria-pressed="false">
+      <span class="status-dot" aria-hidden="true"></span><span id="shortcut-state">Loading preferences</span>
+    </button>
+  </aside>
+  <main>
+    <div class="content">
+      <header class="page-header">
+        <h1 id="title">Drag. Drop. Done.</h1>
+        <p id="subtitle">Convert and edit files where you work.</p>
+      </header>
+      <div id="page"></div>
+    </div>
+    <footer class="status" role="status" id="status">Starting ShiftDrag…</footer>
+  </main>
+  <dialog id="options" aria-labelledby="dialog-title">
+    <form id="options-form">
+      <h2 id="dialog-title"></h2>
+      <p id="dialog-description"></p>
+      <div id="option-fields"></div>
+      <p id="dialog-error" class="error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" class="button" id="cancel-options">Cancel</button>
+        <button type="submit" class="button primary" id="apply-options">Apply</button>
+      </div>
+    </form>
+  </dialog>
+  <template id="home-template">
+    <section class="dropzone" id="dropzone" aria-label="Drop files">
+      <div class="drop-copy">
+        <div class="drop-symbol" aria-hidden="true">↓</div>
+        <h2>Drop files here</h2>
+        <p>Choose a format, run a tool, or take a file action.</p>
+        <button type="button" class="button primary" id="browse-files">Choose files</button>
+      </div>
+      <svg viewBox="0 0 380 380" class="hero-wheel" id="hero-wheel" aria-hidden="true"></svg>
+    </section>
+    <div class="shortcuts" aria-label="Wheel shortcuts">
+      <span><kbd>Shift</kbd> Convert</span>
+      <span><kbd>Alt</kbd> Tools</span>
+      <span><kbd>Ctrl</kbd> Actions</span>
+    </div>
+    <section class="home-section">
+      <h2>Quick tools</h2>
+      <div class="action-row">
+        <button type="button" class="button quick" data-quick="compress">Compress</button>
+        <button type="button" class="button quick" data-quick="resize">Resize</button>
+        <button type="button" class="button quick" data-quick="watermark">Watermark</button>
+        <button type="button" class="button quick" data-quick="collage">Collage</button>
+        <button type="button" class="button" id="drag-lab">Test the drag</button>
+      </div>
+    </section>
+    <section class="home-section">
+      <div class="heading-row"><h2>Recent activity</h2><button type="button" class="text-button" id="all-activity">View all</button></div>
+      <div id="recent"></div>
+    </section>
+  </template>
+  <template id="help-template">
+    <nav class="help-topics" aria-label="Help topics">
+      <a href="#help-convert">First conversion</a>
+      <a href="#help-explorer">Explorer shortcuts</a>
+      <a href="#help-crop">Crop an image</a>
+      <a href="#help-shelf">Floating shelf</a>
+      <a href="#help-settings">Settings and tray</a>
+    </nav>
+    <section class="card help-section" aria-labelledby="help-convert">
+      <h2 id="help-convert" tabindex="-1">Convert your first file</h2>
+      <ol>
+        <li>In <strong>Workspace</strong>, click <strong>Choose files</strong> and select a PNG image, or drop the image onto <strong>Drop files here</strong>.</li>
+        <li>Click <strong>JPG</strong> on the Convert wheel. You can also select it with the arrow keys and press <kbd>Enter</kbd>.</li>
+        <li>Open <strong>Activity</strong> and click <strong>Show in Explorer</strong> under the completed conversion. For <code>sunset.png</code>, ShiftDrag saves a new <code>sunset-converted.jpg</code> alongside the original by default.</li>
+      </ol>
+      <div class="action-row">
+        <button type="button" class="button primary" data-help-page="workspace">Open Workspace</button>
+        <button type="button" class="button" data-help-page="activity">View Activity</button>
+      </div>
+      <figure>
+        <img src="assets/help/workspace.png" width="1314" height="925" alt="ShiftDrag Workspace showing the Choose files button, drop area, and Quick tools">
+        <figcaption>Use <strong>Quick tools</strong> to open Compress, Resize, Watermark, or Collage directly.</figcaption>
+      </figure>
+    </section>
+    <section class="card help-section help-split" aria-labelledby="help-explorer">
+      <div>
+        <h2 id="help-explorer" tabindex="-1">Use the wheel in File Explorer</h2>
+        <ol>
+          <li>Select one or more files and start dragging with the left mouse button.</li>
+          <li>Keep holding the mouse button. Tap and release a key to choose a wheel.</li>
+          <li>Move the pointer over the option you want, then release the mouse button.</li>
+        </ol>
+        <dl class="help-keys">
+          <div><dt><kbd>Shift</kbd></dt><dd><strong>Convert</strong> to a different format.</dd></div>
+          <div><dt><kbd>Alt</kbd></dt><dd>Open <strong>Tools</strong> such as Crop or Resize.</dd></div>
+          <div><dt><kbd>Ctrl</kbd></dt><dd>Open <strong>Actions</strong> such as Float, Copy to…, and Move to….</dd></div>
+        </dl>
+        <p>Press <kbd>Page Up</kbd> or <kbd>Page Down</kbd> during the drag to see more options. Press <kbd>Esc</kbd> or drop in the center to cancel.</p>
+        <p>To practice with a sample file, open <strong>Workspace → Test the drag</strong>. The wheel opens automatically when you start dragging the sample.</p>
+      </div>
+      <figure>
+        <img src="assets/help/convert-wheel.png" width="500" height="600" alt="Convert wheel for a PNG file with the JPG segment highlighted">
+        <figcaption>The purple segment shows the selected operation.</figcaption>
+      </figure>
+    </section>
+    <section class="card help-section" aria-labelledby="help-crop">
+      <h2 id="help-crop" tabindex="-1">Crop an image</h2>
+      <ol>
+        <li>Choose or drop an image in Workspace, press <kbd>Alt</kbd> on the wheel, and select <strong>Crop</strong>.</li>
+        <li>Drag a rectangle over the area you want to keep. Enter exact pixel values in <strong>Left</strong>, <strong>Top</strong>, <strong>Width</strong>, and <strong>Height</strong> if needed.</li>
+        <li>Click <strong>Save cropped copy</strong> to create a new PNG. If you selected several images, ShiftDrag applies the same pixel rectangle to each one.</li>
+      </ol>
+      <figure>
+        <img src="assets/help/crop-editor.png" width="980" height="810" loading="lazy" alt="Crop editor with a selection rectangle over the preview, four pixel fields, and the Save cropped copy button">
+        <figcaption>The outlined area is the part of the image the crop will keep.</figcaption>
+      </figure>
+    </section>
+    <section class="card help-section help-split" aria-labelledby="help-shelf">
+      <div>
+        <h2 id="help-shelf" tabindex="-1">Keep files on the floating shelf</h2>
+        <ol>
+          <li>Drag files from Explorer, tap <kbd>Ctrl</kbd>, and drop onto <strong>Float</strong>. You can also open <strong>Shelf → Open floating shelf</strong> and drop files into the floating window.</li>
+          <li>Drag a filename from the shelf into Explorer or another app that accepts files.</li>
+          <li>Click <strong>Remove</strong> to clear a row. The original file stays where it is. The shelf lasts for the current session.</li>
+        </ol>
+        <button type="button" class="button" data-help-page="shelf">Open Shelf page</button>
+      </div>
+      <figure>
+        <img src="assets/help/floating-shelf.png" width="450" height="539" loading="lazy" alt="Floating shelf with a draggable sunset.png row and its Remove button">
+        <figcaption>Drag the filename to reuse the file.</figcaption>
+      </figure>
+    </section>
+    <section class="card help-section" aria-labelledby="help-settings">
+      <h2 id="help-settings" tabindex="-1">Settings and tray</h2>
+      <h3>Output and cancellation</h3>
+      <p>Conversions and edits preserve originals and add a number to new filenames when needed. To save results in one folder, go to <strong>Settings</strong>, click <strong>Choose output folder…</strong>, and then click <strong>Save preferences</strong>. <strong>Move to…</strong> moves the original files.</p>
+      <p>Use <strong>Cancel current job</strong> in Activity when available. Files that have finished stay on disk. Activity clears when you quit.</p>
+      <h3>Available formats</h3>
+      <p>Basic image, text, subtitle, ZIP, and image-to-PDF tools are built in. Check <strong>Files and local engines</strong> in Settings if a format is missing. FFmpeg enables audio, video, WebP, and AVIF. PDFium enables tools for existing PDFs. LibreOffice enables Office conversions.</p>
+      <h3>Keep shortcuts available</h3>
+      <p>Closing or minimizing ShiftDrag leaves it running in the Windows notification area. Click the tray icon to reopen it. If it’s hidden, look under the taskbar chevron. Right-click the icon for <strong>Pause / resume shortcuts</strong> or <strong>Quit ShiftDrag</strong>.</p>
+      <button type="button" class="button" data-help-page="settings">Open Settings</button>
+    </section>
+  </template>
+</body>
+</html>
