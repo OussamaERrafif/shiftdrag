@@ -1,31 +1,42 @@
-param([Parameter(Mandatory=$true)][string]$PythonSource)
+param([ValidateSet('x64', 'arm64', 'x86')][string]$Architecture)
+
 $ErrorActionPreference = 'Stop'
-Add-Type -AssemblyName System.IO.Compression.FileSystem
-$destination = Join-Path $PSScriptRoot 'build\engines\python'
-New-Item -ItemType Directory -Force $destination | Out-Null
-foreach ($file in @('python.exe','python3.dll','python312.dll','vcruntime140.dll','vcruntime140_1.dll','LICENSE.txt')) {
-    Copy-Item -LiteralPath (Join-Path $PythonSource $file) -Destination $destination
+if (-not $Architecture) {
+    $Architecture = switch ([Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString()) {
+        'Arm64' { 'arm64' }
+        'X86' { 'x86' }
+        default { 'x64' }
+    }
 }
-Copy-Item -LiteralPath (Join-Path $PythonSource 'DLLs') -Destination $destination -Recurse -Force
-$libraryZip = Join-Path $destination 'python312.zip'
-if (-not (Test-Path -LiteralPath $libraryZip)) {
-    $archive = [IO.Compression.ZipFile]::Open($libraryZip, [IO.Compression.ZipArchiveMode]::Create)
-    try {
-        $libraryRoot = (Join-Path $PythonSource 'Lib') + '\'
-        Get-ChildItem -LiteralPath $libraryRoot -Recurse -File | Where-Object {
-            $relative = $_.FullName.Substring($libraryRoot.Length)
-            $relative -notmatch '^(site-packages|test|idlelib|tkinter|turtledemo|ensurepip)\\' -and $relative -notmatch '(__pycache__|\.pyc$)'
-        } | ForEach-Object {
-            $relative = $_.FullName.Substring($libraryRoot.Length).Replace('\','/')
-            [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive,$_.FullName,$relative,[IO.Compression.CompressionLevel]::Optimal) | Out-Null
-        }
-    } finally { $archive.Dispose() }
+$release = '8179'
+$hashes = @{
+    x64   = '836a77c9053f624839c66010cddea7b675628a36b8831d2330178bb169d241b6'
+    arm64 = '9c659bf0cd9bdefcbf7ec0e4b1675c2961e0fdfd4ce097b411efd9742832fe06'
+    x86   = 'bffb1e3a9410dd4a718085d5353e4063b77ccb15f005129f3d0fdfeb1cb2e312'
 }
-$packages = Join-Path $destination 'Lib\site-packages'
-New-Item -ItemType Directory -Force $packages | Out-Null
-foreach ($package in @('pypdf','pypdfium2','pypdfium2_raw','pypdfium2_cfg','PIL')) {
-    Copy-Item -LiteralPath (Join-Path $PythonSource ('Lib\site-packages\' + $package)) -Destination $packages -Recurse -Force
+$asset = "pdfium-win-$Architecture.tgz"
+$download = Join-Path $PSScriptRoot 'build\downloads'
+$destination = Join-Path $PSScriptRoot 'build\engines'
+New-Item -ItemType Directory -Force -Path $download, $destination | Out-Null
+$archive = Join-Path $download "pdfium-$release-$Architecture.tgz"
+if (-not (Test-Path -LiteralPath $archive) -or (Get-FileHash -Algorithm SHA256 -LiteralPath $archive).Hash -ne $hashes[$Architecture]) {
+    $url = "https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F$release/$asset"
+    & curl.exe --fail --silent --show-error --location --retry 2 --output $archive $url
+    if ($LASTEXITCODE -ne 0) { throw 'Could not download PDFium.' }
 }
-Get-ChildItem -LiteralPath (Join-Path $PythonSource 'Lib\site-packages') -Directory | Where-Object { $_.Name -match '^(pypdf|pypdfium2|pillow)-.+\.dist-info$' } | ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination $packages -Recurse -Force }
-@('python312.zip','DLLs','Lib\site-packages','.','import site') | Set-Content -LiteralPath (Join-Path $destination 'python312._pth') -Encoding ascii
-Write-Output "Bundled local PDF engine: $destination"
+if ((Get-FileHash -Algorithm SHA256 -LiteralPath $archive).Hash -ne $hashes[$Architecture]) {
+    throw 'The PDFium archive checksum did not match the pinned release.'
+}
+$work = Join-Path $download "pdfium-$release-$Architecture"
+New-Item -ItemType Directory -Force -Path $work | Out-Null
+& tar.exe -xzf $archive -C $work
+if ($LASTEXITCODE -ne 0) { throw 'Could not extract PDFium.' }
+Copy-Item -LiteralPath (Join-Path $work 'bin\pdfium.dll') -Destination (Join-Path $destination 'pdfium.dll') -Force
+Copy-Item -LiteralPath (Join-Path $work 'LICENSE') -Destination (Join-Path $destination 'PDFium-LICENSE.txt') -Force
+$notice = Join-Path $work 'licenses'
+if (Test-Path -LiteralPath $notice) {
+    $licenses = Join-Path $destination 'PDFium-licenses'
+    New-Item -ItemType Directory -Force -Path $licenses | Out-Null
+    Get-ChildItem -LiteralPath $notice -Force | Copy-Item -Destination $licenses -Recurse -Force
+}
+Write-Output "Bundled PDFium in $destination"

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ShiftDrag wheel</title><link rel="stylesheet" href="theme.css">
+  <script type="module" src="radial.mjs"></script>
+</head>
+<body class="radial">
+  <svg id="wheel" viewBox="0 0 400 370" width="400" height="370" role="group" aria-label="File actions"></svg>
+  <div class="wheel-controls">
+    <p class="wheel-caption" id="wheel-caption" aria-live="polite"></p>
+    <div class="mode-row">
+      <button type="button" data-mode="Convert"><kbd>Shift</kbd> Convert</button>
+      <button type="button" data-mode="Tools"><kbd>Alt</kbd> Tools</button>
+      <button type="button" data-mode="Actions"><kbd>Ctrl</kbd> Actions</button>
+      <button type="button" id="wheel-close" aria-label="Cancel">Esc</button>
+    </div>
+    <div id="wheel-pages" class="wheel-pages" hidden>
+      <button type="button" id="previous-page" aria-label="Previous page">‹</button>
+      <span id="page-number"></span>
+      <button type="button" id="next-page" aria-label="Next page">›</button>
+    </div>
+  </div>
+</body>
+</html>

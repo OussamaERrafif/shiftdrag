@@ -8,6 +8,6 @@ Include the affected commit, Windows version, engine versions, reproduction step
 
 ## Scope and dependencies
 
-ShiftDrag is preview software; fixes target the current default branch. External FFmpeg, LibreOffice, Python, and PDF libraries have their own upstream security policies. Report dependency-specific vulnerabilities upstream as appropriate, and include the exact installed versions in reports affecting ShiftDrag.
+ShiftDrag preview fixes target the current default branch. FFmpeg, LibreOffice, PDFium, and Tauri have upstream security policies. Include the exact installed versions in reports affecting ShiftDrag.
 
 ZIP extraction checks paths and expansion limits, and conversions stage outputs before publication. These checks do not replace upstream engine updates. Source builds and assembled packages should retain relevant dependency licenses and notices.

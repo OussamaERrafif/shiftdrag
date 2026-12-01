@@ -2,47 +2,45 @@
 
 ## Automated checks
 
-Build first, then run from the repository root:
-
 ```powershell
-$testProcess = Start-Process .\build\ShiftDrag.exe -ArgumentList '--self-test' -Wait -PassThru
+.\bundle-pdf-engine.ps1
+.\build.ps1
+$env:SHIFTDRAG_REQUIRE_ENGINES = 'pdf,media,office'
+$test = Start-Process .\build\ShiftDrag.exe -ArgumentList '--self-test' -WorkingDirectory (Get-Location).Path -WindowStyle Hidden -Wait -PassThru
 Get-Content .\test-results\latest.txt
-if ($testProcess.ExitCode -ne 0) { throw 'Self-tests failed.' }
+if ($test.ExitCode -ne 0) { throw 'Self-tests failed.' }
+node --test scripts/frontend.test.mjs
 ```
 
-Fixtures and outputs go to ignored, timestamped directories under `test-results/`. No personal files are needed. The development build passed **46 checks** with the PDF runtime and FFmpeg/ffprobe installed. The Windows CI workflow builds the source and runs the checks available on its runner; a source-only run skips optional PDF/media groups. A green core run does not establish optional-engine coverage.
+The suite creates disposable fixtures in timestamped directories under `test-results/`. Cargo runs the same functional suite in a temporary directory.
 
 | Area | Assertions |
 |---|---|
-| Shortcut and wheel | Held-key repeat suppression, repeated same-mode callbacks, page sizing, cancel center |
-| Images | Readable conversion, resize/crop dimensions, invalid crop cleanup, rotation, half-size, flip pixels, background color, watermark, collage, metadata removal |
-| Outputs | Original preservation, collision-safe repeated conversions, cancellation, no partial published files |
-| Text / ZIP | Subtitle cue timing, escaped Unicode HTML, ZIP round trip, traversal rejection |
-| PDF, when installed | Rendering and crop, selectable text, merge/split, organization/rotation, invalid page cleanup, DOCX/EPUB package content, compression readability |
-| FFmpeg, when installed | Audio/image conversion, trim, normalize, channels, waveform, bleep, speed, crop, redaction, split/join, exact video packet hash preservation on fast mute |
+| Shortcut and wheel | Repeat suppression, stable same-mode changes, pagination, and center cancel |
+| Images | Readable formats, crop and resize dimensions, rotation, flip pixels, background, watermark, collage, and metadata |
+| Outputs | Concurrent name collisions, original preservation, cancellation, and cleanup on failure |
+| Text and ZIP | Subtitle timing, Unicode and HTML, ZIP extraction, and unsafe-path rejection |
+| PDF | 300 DPI rendering, text extraction, DOCX and EPUB structure, page manipulation, metadata, and compression |
+| Media | Image/audio/video codecs, trim, channel conversion, waveform, bleep, speed, redaction, split/join, and compressed packet hashes |
+| Office | Document, spreadsheet, TSV, and presentation conversion |
 
-## Native UI verification recorded for v0.2
+## Interactive Windows smoke test
 
-- File picker, radial conversion, and keyboard mode switching.
-- Visual crop producing a real 50 × 30 pixel image.
-- Paging through image tools and inspecting the transparent wheel.
-- A real OLE drag of a generated sample into the production drop target, producing a JPEG.
-- Tray-only behavior when minimizing/closing and reopening from the icon.
+```powershell
+.\build.ps1
+cargo build --manifest-path src-tauri/Cargo.toml --locked --example native_input
+node scripts/windows-ui-smoke.mjs build/ShiftDrag.exe src-tauri/target/debug/examples/native_input.exe
+```
 
-The recorded OLE drag summary is in [the QA notes](../research/QA-ui-and-drag.md). It uses the app's **Test the drag** control, which opens the wheel automatically. This does not establish physical Shift timing in Explorer.
+Run this from an interactive Windows session after quitting other ShiftDrag instances. The test launches a temporary WebView2 profile and uses synthetic files for conversion, crop, shelf, and settings. It checks that Help can load all four screenshots and navigate to a topic and the Activity page. The native driver checks minimize, close, and reopen. It also checks that Shift opens the wheel during a shelf drag, that modifiers change the wheel while the mouse is held, and that dropping on JPEG creates a readable result. Omit the driver argument to run the WebView checks without sending Windows mouse or keyboard input.
 
 ## Manual checks for changes to input or rendering
 
-1. Drag a disposable image from Explorer, tap and release Shift, cross segment boundaries, then drop on JPEG. Confirm a new readable output and an intact original.
-2. Hold a modifier long enough to generate key repeats; confirm the wheel remains stable.
-3. Switch to Alt/Ctrl while dragging; page with Page Up / Page Down. Confirm the highlighted operation matches the drop.
-4. Drop in the center and test Escape. Confirm neither creates an output.
-5. Repeat near screen edges, on mixed-DPI displays, and after changing display scale.
-6. Minimize/close the dashboard, reopen from the tray, pause shortcuts, and quit explicitly.
-7. Use the crop editor; cancel an active long conversion and inspect outputs and activity.
+1. Drag a disposable image from Explorer, tap and release Shift, then drop on JPEG. Open the output and confirm the original is intact.
+2. Repeat while holding a modifier to generate key repeats. Switch between Shift, Alt, and Ctrl, page with Page Up and Page Down, and test center drop and Escape.
+3. Repeat near the edges of each display and across displays with different scaling.
+4. Use the file picker, the visual crop editor, and the in-app drag test. Verify the output dimensions.
+5. Minimize or close the workspace and reopen it from the tray. Pause shortcuts and quit from the tray menu.
+6. Drop files onto the floating shelf. Drag them back into Explorer. Verify Copy and Copy path from the Actions wheel.
 
-Explorer modifier timing across real workflows and mixed-DPI behavior still need broader verification. LibreOffice conversions remain unvalidated on the development machine. Report the Windows version, display scale, exact gesture, file type, and engine versions with a regression.
-
-## Performance
-
-The [benchmark report](../benchmarks/PERFORMANCE.md) includes three-run medians, fixture descriptions, and encoding tradeoffs. [Before](../benchmarks/before.csv) and [after](../benchmarks/after.csv) CSVs preserve measurements; [BenchmarkRunner.cs](../benchmarks/BenchmarkRunner.cs) and [analyze.py](../benchmarks/analyze.py) record timing and generate the report. Large generated fixture files are intentionally excluded from Git.
+The [benchmark report](../benchmarks/PERFORMANCE.md) includes historical results and a command to run the same fixtures against the current engine.

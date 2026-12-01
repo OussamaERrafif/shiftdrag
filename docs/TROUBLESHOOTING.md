@@ -21,7 +21,7 @@ The local `wheel-diagnostics.log` records event counters. Check it before sharin
 The catalog adapts to the selection and detected engines. A single file's current extension is usually omitted. Use Page Up / Page Down for additional tools. Mixed file families and folders offer ZIP plus file actions.
 
 - **Audio/video, WebP, AVIF:** install FFmpeg separately. Configure `ffmpeg.exe` in Settings or place it on PATH. Keep ffprobe alongside it for probe-dependent tools. Codec availability depends on the build.
-- **PDF tools:** a source-only build needs the [PDF runtime bundling step](DEVELOPMENT.md#optional-pdf-engine). `python.exe`, its packages, and `pdf_engine.py` must remain in their expected locations.
+- **PDF tools** require the [PDFium bundling step](DEVELOPMENT.md#optional-pdf-engine). Keep `engines/pdfium.dll` beside ShiftDrag.
 - **Office:** install LibreOffice and configure `soffice.exe`. These conversions remain unvalidated on the development machine.
 
 ## The PDF export has no text or the layout changed
@@ -34,7 +34,7 @@ Check that the selected output folder is writable and the relevant engine works.
 
 ## Build or packaging fails
 
-Run the scripts on Windows with .NET Framework 4.8 and the Framework64 compiler installed. Quit the running tray process before replacing `ShiftDrag.exe`. Keep `Main.xaml` beside the executable. PDF bundling expects a full Python 3.12 layout, not a virtual environment. See [development](DEVELOPMENT.md) for prerequisites and commands.
+Run the scripts on Windows with stable Rust, the Microsoft C++ Build Tools, a Windows SDK, and WebView2. Quit the running tray process before replacing `ShiftDrag.exe`. See [development](DEVELOPMENT.md) for prerequisites and commands.
 
 ## Settings and diagnostics
 

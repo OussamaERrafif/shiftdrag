@@ -2,13 +2,13 @@
 
 [Back to the project](../README.md) · [Formats](FORMATS.md) · [Setup and build](DEVELOPMENT.md) · [Troubleshooting](TROUBLESHOOTING.md)
 
-A native Windows file converter inspired by [Tangerine](https://tangerineformac.com/) and its [drag + Shift demo](https://x.com/th2049/status/2111477585461039241). This is an independent implementation with original branding, written in C# and WPF. No website wrapper, account, telemetry, or file uploads.
+ShiftDrag is a local Windows file converter built with Tauri and Rust. For a first conversion, cropping, or the floating shelf, open **Help** in ShiftDrag or follow the [illustrated walkthrough](../README.md#convert-your-first-file).
 
 ## Run
 
-From the repository root, double-click **Start ShiftDrag.cmd**, or build first and run **build/ShiftDrag.exe**. In an assembled portable package, use its launcher or `ShiftDrag.exe` instead. Keep `Main.xaml`, `pdf_engine.py`, and the `engines` folder beside the executable. Minimizing or closing the window hides it from the taskbar and leaves the app running in the system tray. Click its tray icon to reopen it. Right-click the icon to quit or pause shortcuts.
+From the repository root, double-click **Start ShiftDrag.cmd**, or build first and run **build/ShiftDrag.exe**. In a portable package, use its launcher or `ShiftDrag.exe`. Keep the optional `engines` folder beside the executable. Minimizing or closing the window hides it from the taskbar and leaves the app in the system tray. Click its tray icon to reopen it. Right-click the icon to quit or pause shortcuts.
 
-Windows 10/11 and .NET Framework 4.8 are required. Build with `./build.ps1`; no .NET SDK or NuGet download is necessary. The build uses the Windows .NET Framework compiler.
+ShiftDrag runs on Windows 10 or 11 with WebView2. See the [build prerequisites](DEVELOPMENT.md#prerequisites) to compile from source.
 
 ## The gesture
 
@@ -39,25 +39,24 @@ The floating shelf stores references for this session. Drag a shelf row into ano
 
 ## Wheel appearance and drag stability
 
-The wheel uses real alpha transparency, translucent gradients, a purple selection highlight, and a glass-style center and hint card. Turn the glass tint on/off in Settings. Native Windows Acrylic was visually tested in this WPF overlay and produced an opaque rectangle, so native backdrop blur is disabled. The shipped wheel does not take screenshots of your desktop to imitate blur.
+The wheel uses alpha transparency, translucent gradients, and a purple selection highlight. Turn translucency on or off in Settings.
 
-During a file drag there is one hit-test/drop surface. Shortcut key repeats are ignored, the active mode is not rebuilt again, source data is read once, and the wheel redraws only when its selected segment changes. Drag feedback stays Copy across segment edges and the center; the final drop still cancels when released in the center. A small `wheel-diagnostics.log` records event counts, with no file names or contents, in the local settings folder.
+During a file drag the wheel uses one drop surface. Holding a modifier leaves the active mode in place. Dropping in the center cancels the operation. The `wheel-diagnostics.log` file records interaction counts in the local settings folder.
 
 Use **Test the drag** in the workspace to convert a generated sample image through the same OLE drop target. This test opens the wheel automatically, so it tests file dragging and selection without needing the global shortcut. The Explorer drag-and-key path still needs manual checking in your own workflow.
 
 ## Conversion performance
 
-Video encoding defaults to x264 `veryfast` at the same CRF 22; choose `fast` or `medium` in Settings for different speed/compression tradeoffs. Compatible mute/metadata operations copy video streams without re-encoding, with a re-encoding fallback for incompatible streams. Image encoding avoids redundant managed pixel buffers and still removes metadata.
+Video encoding defaults to x264 `veryfast` at CRF 22. Choose `fast` or `medium` in Settings for different speed and compression tradeoffs. Compatible mute and metadata operations copy compressed video streams, with a re-encoding fallback for incompatible streams.
 
-Three-run local medians: video conversion 1780 → 876 ms; mute 1396 → 145 ms; image rotation 1361 → 953 ms. JPEG timing did not improve consistently. These are measurements for the included test inputs, not universal speed guarantees. The portable package includes `PERFORMANCE.md`; the source CSVs and runner are in `benchmarks/`.
+The [benchmark report](../benchmarks/PERFORMANCE.md) records earlier measurements and describes how to run the same fixtures on the current build.
 
 ## Engines
 
-- Basic image, text, subtitle, ZIP and image-to-PDF operations use Windows/.NET libraries.
+- Rust handles basic image, text, subtitle, ZIP, and image-to-PDF operations.
 - Audio/video and WebP/AVIF use **FFmpeg**, automatically detected from `engines/ffmpeg.exe`, `C:/ffmpeg/bin`, or PATH. Speed/join tools also use `ffprobe.exe` beside FFmpeg or on PATH. FFmpeg is installed on this development PC; it is **not redistributed in the app archive**. Set an executable override in Settings when needed. Codec availability depends on that FFmpeg build.
-- The development portable build bundles a Python runtime, pypdf, PDFium and Pillow for offline PDF operations. Their license notices are retained in `engines/python`. No separate Python installation is required to run that assembled package. Engine binaries are excluded from the source repository; source builds require the bundling step below.
-- **LibreOffice** is optional and is not installed by this project. Set `soffice.exe` in Settings or install it in its usual location to enable Office formats. Office conversions have not been validated on this PC because LibreOffice is absent.
-- For a source-only rebuild, run `bundle-pdf-engine.ps1 -PythonSource <Python-3.12-directory>` against a runtime containing pypdf, pypdfium2 and Pillow. Then run `build.ps1`.
+- PDF rendering, text extraction, and page tools use **PDFium**. Run [`bundle-pdf-engine.ps1`](DEVELOPMENT.md#optional-pdf-engine) to add it to a source or portable build.
+- Install **LibreOffice** to enable Office formats. Set the path to `soffice.exe` in Settings when needed.
 
 ## Differences from Tangerine
 
@@ -67,7 +66,7 @@ PDF text, DOCX, EPUB and Markdown exports extract selectable text, with limited 
 
 ## Verification
 
-`build/ShiftDrag.exe --self-test` creates fixtures under `test-results` and writes `test-results/latest.txt`. Checks cover real image/media/PDF conversion, the added image tools, metadata stripping, PDF rendering followed by crop, merge/split/page organization, subtitle timing, Unicode HTML, collision safety, ZIP traversal rejection, cancellation, shortcut key repeats, menu rebuild prevention, paging, and preservation of compressed video packets in the fast mute path. Native UI verification covers the file picker, radial conversion, keyboard mode switching, a real 50 × 30 pixel crop, and converting a sample with an OLE drag. A physical drag-and-key gesture across Explorer and mixed-DPI displays still needs manual verification.
+`build/ShiftDrag.exe --self-test` creates fixtures under `test-results` and writes `test-results/latest.txt`. See [testing](TESTING.md) for the automated checks and desktop gestures.
 
 ## Research
 

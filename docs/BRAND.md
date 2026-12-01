@@ -37,4 +37,6 @@ powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File scripts/export-bran
 
 The export script renders the vector's filled path geometry with WPF, then writes PNGs and a PNG-backed ICO. Its supported SVG subset is filled paths and diagonal linear gradients. Exported binaries are checked in so a normal source build needs no graphics tool or Python. The build embeds the PNG/ICO and assigns the ICO to the executable, so the app has no extra loose branding-file dependency.
 
+On Windows, run `powershell.exe -NoProfile -File scripts/export-product-hunt.ps1` to regenerate the Product Hunt logo and gallery from the current icons and in-app screenshots. [Launch media](PRODUCT_HUNT.md#upload-media)
+
 Original ShiftDrag artwork is covered by the repository's [MIT license](../LICENSE). The mark identifies this independent project and does not imply affiliation with the reference Mac app.

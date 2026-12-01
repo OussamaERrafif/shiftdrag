@@ -62,4 +62,5 @@ try {
     }
     foreach ($size in $iconSizes) { $writer.Write([byte[]]$pngs[$size]) }
 } finally { $writer.Dispose() }
+Copy-Item -LiteralPath (Join-Path $brandRoot 'icon-256.png') -Destination (Join-Path $projectRoot 'frontend\assets\mark.png') -Force
 Write-Output 'Exported ShiftDrag PNGs (16-512 px) and multi-resolution Windows ICO.'

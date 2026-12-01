@@ -1,10 +1,12 @@
 # ShiftDrag for Windows â€” portable preview
 
-Drag. Drop. Done. A native, local file converter for Windows 10/11 with .NET Framework 4.8.
+Drag. Drop. Done. A local file converter for Windows 10/11 with WebView2.
 
 ## Run
 
-Extract the entire ZIP, then double-click **Start ShiftDrag.cmd** or **ShiftDrag.exe**. Keep `Main.xaml`, `pdf_engine.py`, and the `engines` folder beside the executable. Minimizing or closing hides the window; click the tray icon to reopen, or right-click it to quit.
+Extract the entire ZIP, then double-click **Start ShiftDrag.cmd** or **ShiftDrag.exe**. Keep the optional `engines` folder beside the executable. Minimizing or closing hides the window. Click the tray icon to reopen it or right-click it to quit.
+
+Open **Help** in the ShiftDrag sidebar for screenshots and step-by-step instructions for your first conversion, cropping, and the floating shelf.
 
 1. Drag one or more real files from Explorer.
 2. Tap **Shift** for conversion, **Alt** for tools, or **Ctrl** for file actions.
@@ -16,9 +18,9 @@ Conversions preserve originals and avoid replacing existing outputs. **Move toâ€
 
 ## Engines
 
-Image, text, subtitle, ZIP, and image-to-PDF operations use Windows/.NET. PDF rendering/text/page tools require the bundled Python engine to be present. FFmpeg/ffprobe and LibreOffice are separately installed optional engines; configure them in Settings. This package does not include FFmpeg or LibreOffice.
+Image, text, subtitle, ZIP, and image-to-PDF operations are built in. PDF rendering, text extraction, and page tools use the optional PDFium DLL. Install FFmpeg/ffprobe and LibreOffice separately, then configure them in Settings if needed.
 
-PDF text exports have limited layout preservation and do not perform OCR. Animated image input uses the first frame. Codec support depends on FFmpeg. This is preview software; Explorer shortcut timing, mixed-DPI workflows, and Office conversions need broader validation. The wheel uses real transparency and glass-style gradients; native Acrylic blur is disabled.
+PDF text exports work with selectable text and preserve limited layout. Animated image input uses the first frame. Codec support depends on FFmpeg.
 
 ## Documentation and source
 
@@ -29,4 +31,4 @@ PDF text exports have limited layout preservation and do not perform OCR. Animat
 - [Privacy](https://github.com/OussamaERrafif/shiftdrag/blob/main/docs/PRIVACY.md)
 - [Report a bug](https://github.com/OussamaERrafif/shiftdrag/issues/new/choose)
 
-See `PERFORMANCE.md` for local benchmark results, `LICENSE` for original code, and `THIRD_PARTY_NOTICES.md` plus runtime notices for dependencies. Inspired by [Tangerine for Mac](https://tangerineformac.com/); independent implementation with no affiliation or full-parity claim.
+See `LICENSE` for original code and `THIRD_PARTY_NOTICES.md` for dependencies. ShiftDrag was inspired by [Tangerine for Mac](https://tangerineformac.com/).

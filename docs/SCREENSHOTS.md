@@ -1,18 +1,34 @@
 # Screenshots
 
-These captures show the actual v0.2 Windows application. They are not mockups.
+These Windows captures show the current Tauri app using a sample image. The [README walkthrough](../README.md#convert-your-first-file) and in-app Help reuse the same files.
 
 ## Workspace
 
-![ShiftDrag workspace](assets/workspace.jpg)
+![ShiftDrag workspace with the Choose files button and Quick tools](../frontend/assets/help/workspace.png)
 
-The workspace offers file selection, drag-and-drop, quick image tools, tray status, and navigation to the floating shelf, activity, and settings. This capture includes the updated [radial-ring logo](BRAND.md).
+Choose a file, drop it onto the workspace, or launch an operation directly from Quick tools.
 
-## Glass-style tools wheel
+## Convert wheel
 
-![Transparent tools wheel](assets/glass-wheel.jpg)
+<img src="../frontend/assets/help/convert-wheel.png" width="360" alt="Convert wheel with the JPG segment highlighted">
 
-The wheel uses per-pixel transparency with translucent gradients and a purple selection. This earlier capture shows page two of the image tools and a selected vertical flip, before the logo refresh. The appearance uses glass-style tinting; native Acrylic backdrop blur is disabled because it produced an opaque rectangle in the tested WPF overlay.
+The purple JPG segment is selected for a PNG input.
+
+## Crop editor
+
+![Crop dialog showing the image selection and pixel fields](../frontend/assets/help/crop-editor.png)
+
+Drag a rectangle over the image or enter pixel coordinates, then save a cropped copy.
+
+## Floating shelf
+
+<img src="../frontend/assets/help/floating-shelf.png" width="340" alt="Floating shelf with a draggable sample file">
+
+Drag a filename from the shelf to a destination or remove the row when finished.
+
+## Earlier WPF captures
+
+[Workspace](assets/workspace.jpg) · [Tools wheel](assets/glass-wheel.jpg)
 
 ## Reference captures
 
